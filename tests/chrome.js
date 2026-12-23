@@ -1,23 +1,16 @@
-// Minimal Chrome driver over the DevTools pipe, plus a static file server. No packages needed.
+// Minimal Chrome driver over the DevTools pipe. No packages needed.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, extname, normalize } from 'node:path';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { serve } from './serve.js';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 export const chromePath = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p => p && existsSync(p));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 export async function launch({ width = 1400, height = 900 } = {}) {
-  const server = createServer(async (q, r) => {
-    const p = normalize(new URL(q.url, 'http://x').pathname).replace(/^\/inky\//, '/');
-    try { const f = p === '/' ? '/index.html' : p, b = await readFile(join(ROOT, f)); r.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(b); } catch { r.writeHead(404).end(); }
-  });
-  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const server = await serve();
   const profile = await mkdtemp(join(tmpdir(), 'inky-test-'));
   const proc = spawn(chromePath, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', `--user-data-dir=${profile}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   let id = 0, buf = '';
@@ -46,7 +39,7 @@ export async function launch({ width = 1400, height = 900 } = {}) {
   const page = {
     errors, dialogs, wait,
     async eval(fn, ...args) { const r = await send('Runtime.evaluate', { expression: `(${fn})(${args.map(a => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
-    async open(path = '/') { await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}${path}` }); for (let i = 0; i < 100; i++) { await wait(50); if (await page.eval(() => !!window.inky).catch(() => false)) break; } await wait(150); },
+    async open(path = '/') { await send('Page.navigate', { url: server.url + path }); for (let i = 0; i < 100; i++) { await wait(50); if (await page.eval(() => !!window.inky).catch(() => false)) break; } await wait(150); },
     async move(x, y, o) { at = [x, y]; await mouse('mouseMoved', x, y, o); },
     async click(x, y, o = {}) { await page.move(x, y, { mods: o.mods }); await mouse('mousePressed', x, y, o); await mouse('mouseReleased', x, y, o); await wait(30); },
     async dbl(x, y) { await wait(420); await page.click(x, y); await page.click(x, y); },

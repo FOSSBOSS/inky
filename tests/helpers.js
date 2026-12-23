@@ -1,12 +1,17 @@
-// Shared set-up for the browser tests: real mouse and keyboard input. Skipped when Chrome is not installed.
+// Shared set-up for the browser tests: real mouse and keyboard input. Skipped when the browser is not installed.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, chromePath } from './chrome.js';
+import * as chrome from './chrome.js';
+import * as firefox from './firefox.js';
+
+// Chrome by default; BROWSER=firefox runs the same tests in Firefox.
+export const isFirefox = process.env.BROWSER === 'firefox';
+const { launch } = isFirefox ? firefox : chrome, browserPath = isFirefox ? firefox.firefoxPath : chrome.chromePath;
 
 export let p;
-export const T = (name, fn) => test(name, { skip: !chromePath && 'Chrome not found' }, fn);
+export const T = (name, fn) => test(name, { skip: !browserPath && 'Browser not found' }, fn);
 export const near = (a, b, t = .02) => assert.ok(Math.abs(a - b) <= t, `${a} ≉ ${b}`);
-before(async () => { if (chromePath) { p = await launch(); await p.open(); } });
+before(async () => { if (browserPath) { p = await launch(); await p.open(); } });
 after(async () => { const e = p?.errors; await p?.close(); assert.deepEqual(e || [], []); });
 
 /** Blank 400×400 px document at 100% with its page origin at a known client position. */

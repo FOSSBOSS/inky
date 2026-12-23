@@ -282,5 +282,9 @@ export function canDraw() {
   return false;
 }
 export const strokeWidth = () => String(G.num(ed.strokePx / ed.doc.scale));
-export const shapeStyle = () => ({ ...ed.style, opacity: ed.style.opacity === '1' ? '' : ed.style.opacity, 'stroke-width': ed.style.stroke === 'none' ? '' : strokeWidth() });
+/** Style for a new shape. With neither fill nor stroke it would be invisible, so it gets a black outline. */
+export const shapeStyle = () => {
+  const bare = ed.style.fill === 'none' && ed.style.stroke === 'none', stroke = bare ? '#000000' : ed.style.stroke;
+  return { ...ed.style, stroke, opacity: ed.style.opacity === '1' ? '' : ed.style.opacity, 'stroke-width': stroke === 'none' ? '' : strokeWidth() };
+};
 export const lineStyle = () => ({ fill: 'none', stroke: ed.style.stroke === 'none' ? '#000000' : ed.style.stroke, 'stroke-opacity': ed.style['stroke-opacity'], 'stroke-width': strokeWidth(), 'stroke-linecap': 'butt', 'stroke-linejoin': 'miter' });

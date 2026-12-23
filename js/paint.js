@@ -1,7 +1,7 @@
 // Reading and writing fills, strokes and gradients.
 import * as G from './geom.js';
 import * as S from './svg.js';
-import { ed, commit, emit } from './editor.js';
+import { ed, commit, emit, say, strokeWidth } from './editor.js';
 
 // ---------- colour ----------
 const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -115,8 +115,24 @@ export function makeGradient(e, prop, type, shape) {
   S.setCSS(e, prop, `url(#${g.id})`);
   return g;
 }
+/**
+ * Taking the fill off something that has no stroke would make it vanish as soon as it is deselected,
+ * so it gets a black outline instead. Removing the stroke afterwards still works, with a warning.
+ */
+function keepVisible(prop) {
+  const bare = targets().filter(e => ['fill', 'stroke'].every(p => getPaint(e, p).type === 'none'));
+  if (prop === 'fill') {
+    for (const e of bare) {
+      const scale = Math.sqrt(Math.abs(G.det(S.toRoot(e, ed.root)))) || 1;
+      S.setCSS(e, 'stroke', '#000000'); S.setCSS(e, 'stroke-width', String(G.num(+strokeWidth() / scale)));
+    }
+    if (ed.style.fill === 'none' && ed.style.stroke === 'none') ed.style.stroke = '#000000';
+    if (bare.length) return 'Fill removed. A black outline was added so the object stays visible; Shift+click a colour to change it.';
+  } else if (bare.length) return 'No fill and no stroke: this object is now invisible unless it is selected. Click a colour to fill it.';
+  return '';
+}
 export function setPaintType(prop, type) {
-  if (!targets().length) { if (type === 'none' || type === 'flat') { ed.style[prop] = type === 'none' ? 'none' : prop === 'fill' ? '#3771c8' : '#000000'; emit('selection'); } return; }
+  if (!targets().length) { if (type === 'none' || type === 'flat') { ed.style[prop] = type === 'none' ? 'none' : prop === 'fill' ? '#3771c8' : '#000000'; if (type === 'none') keepVisible(prop); emit('selection'); } return; }
   for (const e of targets()) {
     const p = getPaint(e, prop);
     if (type === 'none') S.setCSS(e, prop, 'none');
@@ -125,8 +141,10 @@ export function setPaintType(prop, type) {
     else ownGradient(e, prop);
   }
   if (type === 'none' || type === 'flat') ed.style[prop] = getPaint(targets()[0], prop).color || 'none';
+  const note = type === 'none' ? keepVisible(prop) : '';
   S.vacuum(ed.root);
   commit(`Set ${prop} to ${type}`);
+  if (note) say(note);
 }
 /** Selected gradient stop, shared by the canvas tool and the panel. */
 export const active = { stop: 0 };
@@ -162,7 +180,11 @@ export function setColor(prop, color, alpha, quiet = false, label) {
   if (ed.toolName === 'gradient' && color !== 'none' && targets().some(e => getPaint(e, prop).grad)) return setStop(prop, active.stop, { color, alpha }, quiet);
   const p = { [prop]: color };
   if (alpha !== undefined) p[prop + '-opacity'] = String(G.num(alpha, 3));
-  style(p, label || `Set ${prop} colour`, quiet);
+  if (color !== 'none') return style(p, label || `Set ${prop} colour`, quiet);
+  style(p, '', true);
+  const note = keepVisible(prop);
+  if (ed.sel.length) commit(`Remove ${prop}`); else emit('selection');
+  if (note) say(note);
 }
 
 // ---------- blur and filters ----------

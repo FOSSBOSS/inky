@@ -39,3 +39,13 @@ T('snapping to objects, and guides dragged from the ruler', async () => {
   await p.drag([r, at(222, 100)]); const g = () => p.eval(() => [...inky.ed.root.querySelectorAll('*')].filter(e => e.localName === 'guide').map(e => e.getAttribute('position')));
   assert.equal((await g()).length, 1); near(parseFloat((await g())[0]), 222, 1); await p.key('z', ['ctrl']); assert.equal((await g()).length, 0);
 });
+T('shapes never vanish by accident when the fill is removed', async () => {
+  const paint = () => p.eval(() => inky.S.kids(inky.ed.doc.layer).map(e => { const c = getComputedStyle(e); return [c.fill, c.stroke].join('/'); })), none = shift => p.eval(s => document.querySelector('#palette .nopaint').dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: s })), shift);
+  const line = 'none/rgb(0, 0, 0)';
+  await blank(); await p.key('r'); await drag([50, 50], [150, 110]); await none(false); // on the selected shape
+  await drag([200, 50], [300, 110]); await p.key('e'); await drag([50, 200], [150, 260]); assert.deepEqual(await paint(), [line, line, line]);
+  await run('undo'); await run('undo'); await run('undo'); assert.deepEqual(await paint(), ['rgb(55, 113, 200)/none']); // one undo step brings the fill back
+  await blank(); await p.eval(() => document.querySelector('.paints button').click()); await p.key('r'); await drag([50, 50], [150, 110]); assert.deepEqual(await paint(), [line]); // from the panel, before drawing
+  await none(true); assert.deepEqual(await paint(), ['none/none']); assert.match(await p.eval(() => document.getElementById('status').textContent), /invisible/); // asked for explicitly
+  await p.key('Escape'); await drag([200, 50], [300, 110]); assert.deepEqual(await paint(), ['none/none', line]);
+});

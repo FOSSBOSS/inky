@@ -14,11 +14,12 @@ README.md lists the modules and known gaps.
 - `geom.js` and `boolean.js` must stay free of DOM access.
 - All outside SVG goes through `S.parseSVG`. Never insert `<style>` elements, external references or unsanitised attributes; check user-entered attributes with `S.safeAttr`.
 - Inkscape 1.2 ignores plain `href` (write `xlink:href`), `clip-path`/`mask` given as CSS (write attributes) and `feDropShadow` (use basic primitives).
+- The overlay outline makes a selected shape look drawn even when it has no paint. Never let a normal action leave an object without both fill and stroke unnoticed (see `keepVisible` in `paint.js`).
 
 ## Checking changes
 
-Run `npm test`. For file-format changes, also render the saved file with `inkscape file.svg --export-type=png` and compare.
+Run `node --test tests/` and `BROWSER=firefox node --test tests/`. For file-format changes, also render the saved file with `inkscape file.svg --export-type=png` and compare.
 
 ## Ideas for next steps
 
-Editable elliptical arcs, multiple pages, symbols, pattern fills, paint bucket, per-character text styles, touch gestures (pinch zoom), and automated tests in Firefox and Safari.
+Editable elliptical arcs, multiple pages, symbols, pattern fills, paint bucket, per-character text styles, touch gestures (pinch zoom), and automated tests in Safari.

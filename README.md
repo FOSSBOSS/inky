@@ -59,10 +59,11 @@ Opening a file removes scripts, event handlers, external links, embedded HTML an
 ## Tests
 
 ```sh
-npm test
+node --test tests/                    # geometry, and the editor in Chrome
+BROWSER=firefox node --test tests/    # the same in Firefox
 ```
 
-Needs Node 18 or later and nothing to install. The browser tests use a local Chrome or Chromium (set `CHROME` to its path if it is not found) and are skipped without one.
+Needs Node 18 or later and nothing to install. The browser tests use the Chrome, Chromium or Firefox on your computer (set `CHROME` or `FIREFOX` to its path if it is not found) and are skipped without one.
 
 ## Licence
 
