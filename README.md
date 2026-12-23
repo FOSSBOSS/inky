@@ -19,7 +19,7 @@ Then open http://localhost:8000.
 ## What it does
 
 - **Documents:** tabs, each with its own view and undo history. Open, import, drag and drop, save SVG, save plain SVG. Open documents are kept in the browser and come back after a reload.
-- **Tools:** select (move, scale, rotate, skew), nodes, rectangle, ellipse, star and polygon, spiral, Bézier pen, pencil, calligraphy, text, gradient, colour picker, eraser, measure, zoom.
+- **Tools:** select (move, scale, rotate, skew), nodes, rectangle, ellipse, star and polygon, spiral, Bézier pen, pencil, calligraphy, text, gradient, paint bucket, colour picker, eraser, measure, zoom.
 - **Paths:** full cubic node editing (corner, smooth, symmetric, auto), union, difference, intersection, exclusion, division, combine, break apart, inset, outset, simplify, stroke to path. Curves stay curves.
 - **Objects:** layers, groups, clones, clips, masks, align and distribute, transform, z-order, guides, grid, snapping.
 - **Style:** RGB, HSL and CMYK pickers, linear and radial gradients, dashes, markers, blur, blend modes, simple filters.
@@ -35,7 +35,7 @@ Files use Inkscape's own SVG extensions, so layers, stars, spirals, node types, 
 ## Not supported
 
 - Converting text to paths: browsers do not expose font outlines.
-- 3D boxes, connectors, spray, tweak, paint bucket, mesh gradients, bitmap tracing, extensions, multiple pages, canvas rotation.
+- 3D boxes, connectors, spray, tweak, mesh gradients, bitmap tracing, extensions, multiple pages, canvas rotation.
 - Editing live path effects. The resulting shape is shown and kept.
 - Flowed text from Inkscape is dropped on import.
 - CMYK sliders are only a way to choose an RGB colour.
@@ -48,11 +48,12 @@ Opening a file removes scripts, event handlers, external links, embedded HTML an
 | --- | --- |
 | `js/geom.js` | Matrices, units, path parsing, Bézier maths, curve fitting, shapes. No DOM. |
 | `js/boolean.js` | Boolean operations, stroke outlines, offsets. No DOM. |
+| `js/trace.js` | Flood fill on pixels, and tracing the result into a clean path. No DOM. |
 | `js/svg.js` | Sanitising import, transforms, bounding boxes, ids and references |
 | `js/editor.js` | Documents, history, selection, camera, snapping, overlay |
 | `js/paint.js` | Colours, gradients, blur, markers |
 | `js/commands.js` | Every command, with its label and shortcut, and the menus |
-| `js/tools.js`, `js/nodetool.js`, `js/texttool.js` | Canvas tools |
+| `js/tools.js`, `js/nodetool.js`, `js/texttool.js`, `js/bucket.js` | Canvas tools |
 | `js/ui.js`, `js/panels.js`, `js/icons.js` | Interface |
 | `js/app.js` | Start-up, pointer, keyboard, clipboard, session |
 

@@ -10,6 +10,7 @@ const I = {
   calligraphy: '<path class="f" d="M20 3c-6 2-11 7-13 13l1 1c6-2 11-7 12-14z"/><path class="g" d="M3 21c1-2 2-3 4-4"/>',
   text: '<path class="f" d="M9 5h3l5 14h-3l-1.2-3.5H8.2L7 19H4zm1.5 3.5L9 13h3z"/><path class="g" d="M20 4v16"/>',
   gradient: '<defs><linearGradient id="ig"><stop stop-color="#4aa3ff"/><stop offset="1" stop-color="#4aa3ff" stop-opacity="0"/></linearGradient></defs><rect x="4" y="5" width="16" height="14" style="fill:url(#ig)"/>',
+  bucket: '<path class="f" d="M5.5 12.5h11L11 18z"/><path d="M11 5l7.5 7.5L11 20l-7.5-7.5z"/><path d="M8 8V5a2.5 2.5 0 0 1 5 0v2"/><path class="f" d="M20.5 15c1.2 1.8 1.7 2.7 1.7 3.6a1.7 1.7 0 0 1-3.4 0c0-.9.5-1.8 1.7-3.6z"/>',
   dropper: '<path d="M4 20l1-4 8-8 3 3-8 8z"/><path class="f" d="M12 7l2-2 1 1 2-2c2-1.5 4 .5 2.5 2.5l-2 2 1 1-2 2z"/>',
   eraser: '<path d="M9 19l-5-5L14 4l6 6-9 9z"/><path class="f" d="M9 9l6 6-4 4H9l-5-5z"/><path d="M8 20h12"/>',
   measure: '<path d="M7 3h10v18H7zM7 7h4M7 11h6M7 15h4M7 19h6"/>', zoom: '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',

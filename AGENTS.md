@@ -11,7 +11,8 @@ README.md lists the modules and known gaps.
 - Matrices are plain `{a,b,c,d,e,f}` objects from `geom.js`, not DOMMatrix, so geometry runs in Node.
 - Call `commit(label)` once per finished gesture, never per pointer move. Undo replaces the whole root element, so do not hold element references across it.
 - `S.settle` folds transforms into geometry, but keeps the transform attribute when an element uses gradients, clips, masks or filters, because those live in the element's coordinates. It can replace a circle with an ellipse: use its return value.
-- `geom.js` and `boolean.js` must stay free of DOM access.
+- `geom.js`, `boolean.js` and `trace.js` must stay free of DOM access.
+- The paint bucket reads the drawing as pixels, so it works asynchronously: check that the document has not changed before inserting the result.
 - All outside SVG goes through `S.parseSVG`. Never insert `<style>` elements, external references or unsanitised attributes; check user-entered attributes with `S.safeAttr`.
 - Inkscape 1.2 ignores plain `href` (write `xlink:href`), `clip-path`/`mask` given as CSS (write attributes) and `feDropShadow` (use basic primitives).
 - The overlay outline makes a selected shape look drawn even when it has no paint. Never let a normal action leave an object without both fill and stroke unnoticed (see `keepVisible` in `paint.js`).
@@ -22,4 +23,4 @@ Run `node --test tests/` and `BROWSER=firefox node --test tests/`. For file-form
 
 ## Ideas for next steps
 
-Editable elliptical arcs, multiple pages, symbols, pattern fills, paint bucket, per-character text styles, touch gestures (pinch zoom), and automated tests in Safari.
+Editable elliptical arcs, multiple pages, symbols, pattern fills, per-character text styles, touch gestures (pinch zoom), and automated tests in Safari.

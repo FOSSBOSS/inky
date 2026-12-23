@@ -407,7 +407,7 @@ export function setPage(b, unit = ed.doc.unit, scale = ed.doc.scale) {
 }
 
 // ---------- export ----------
-export async function render(area, w, h, { only = null, background = null } = {}) {
+export async function render(area, w, h, { only = null, background = null, change = null } = {}) {
   const c = S.plain(ed.root);
   if (only) { // keep the chosen objects, their ancestors and all definitions
     const live = [...ed.root.querySelectorAll('*')], marks = new Map(live.map((e, i) => [e, i])), keep = new Set();
@@ -416,6 +416,7 @@ export async function render(area, w, h, { only = null, background = null } = {}
     [...full.querySelectorAll('*')].forEach((e, i) => { if (S.drawable(e) && !e.closest('defs') && !keep.has(i)) S.setCSS(e, 'display', 'none'); });
     c.replaceChildren(...S.plain(full).childNodes);
   }
+  change?.(c); // works on the copy, not on the document
   S.set(c, { viewBox: `${area.x} ${area.y} ${area.w} ${area.h}`, width: w, height: h, preserveAspectRatio: 'none' });
   c.removeAttribute('style');
   const url = URL.createObjectURL(new Blob([S.serialize(c)], { type: 'image/svg+xml' }));

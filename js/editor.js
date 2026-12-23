@@ -20,6 +20,16 @@ export const ed = {
 };
 
 export const say = text => { $('status').textContent = text; };
+/** For when an action did nothing: also shown on the canvas for a few seconds, as the status bar is easy to miss. */
+let toastTimer = 0;
+export function warn(text) {
+  say(text);
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('aria-hidden', 'true'); $('viewport').append(t); } // the status bar is what screen readers announce
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 7000);
+}
+export const hideToast = () => { if ($('toast')) $('toast').hidden = true; };
 
 // ---------- documents ----------
 export class Doc {
@@ -278,7 +288,7 @@ export function create(tag, attrs, style = {}) {
 }
 export function canDraw() {
   if (usable(ed.doc.container)) return true;
-  say('The current layer is hidden or locked. Unhide or unlock it before drawing on it.');
+  warn('The current layer is hidden or locked. Unhide or unlock it before drawing on it.');
   return false;
 }
 export const strokeWidth = () => String(G.num(ed.strokePx / ed.doc.scale));

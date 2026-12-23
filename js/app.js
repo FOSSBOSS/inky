@@ -6,12 +6,13 @@ import { ed, $, on, emit, say, newDoc, addDoc, activate, commit, select, view, z
 import { tools, pan } from './tools.js';
 import { nodeTool } from './nodetool.js';
 import { textTool, gradientTool } from './texttool.js';
+import { bucketTool } from './bucket.js';
 import { icon } from './icons.js';
 import { h, build, contextMenu, closeMenus, trackMouse, shortcut } from './ui.js';
 import { buildDock, setDock } from './panels.js';
 
-const all = { ...tools, node: nodeTool, text: textTool, gradient: gradientTool };
-const TOOLBOX = [['select', 'Select and transform', 's'], ['node', 'Edit nodes', 'n'], '-', ['rect', 'Rectangles', 'r'], ['ellipse', 'Ellipses and circles', 'e'], ['star', 'Stars and polygons', '*'], ['spiral', 'Spirals', 'i'], '-', ['pen', 'Bézier curves and lines', 'b'], ['pencil', 'Freehand lines', 'p'], ['calligraphy', 'Calligraphy', 'c'], ['text', 'Text', 't'], '-', ['gradient', 'Gradients', 'g'], ['dropper', 'Pick colours', 'd'], ['eraser', 'Eraser', 'shift+e'], '-', ['measure', 'Measure', 'm'], ['zoom', 'Zoom', 'z'], ['pan', 'Pan', 'q']];
+const all = { ...tools, node: nodeTool, text: textTool, gradient: gradientTool, bucket: bucketTool };
+const TOOLBOX = [['select', 'Select and transform', 's'], ['node', 'Edit nodes', 'n'], '-', ['rect', 'Rectangles', 'r'], ['ellipse', 'Ellipses and circles', 'e'], ['star', 'Stars and polygons', '*'], ['spiral', 'Spirals', 'i'], '-', ['pen', 'Bézier curves and lines', 'b'], ['pencil', 'Freehand lines', 'p'], ['calligraphy', 'Calligraphy', 'c'], ['text', 'Text', 't'], '-', ['gradient', 'Gradients', 'g'], ['bucket', 'Fill enclosed areas (paint bucket)', 'u'], ['dropper', 'Pick colours', 'd'], ['eraser', 'Eraser', 'shift+e'], '-', ['measure', 'Measure', 'm'], ['zoom', 'Zoom', 'z'], ['pan', 'Pan', 'q']];
 
 function setTool(name) {
   if (!all[name]) return;

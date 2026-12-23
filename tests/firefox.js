@@ -12,9 +12,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const freePort = () => new Promise(r => { const s = tcp().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
 const KEYS = { Enter: '\uE007', Escape: '\uE00C', Delete: '\uE017', Backspace: '\uE003', ArrowLeft: '\uE012', ArrowUp: '\uE013', ArrowRight: '\uE014', ArrowDown: '\uE015', Tab: '\uE004', shift: '\uE008', ctrl: '\uE009', alt: '\uE00A' };
 
-export async function launch({ width = 1400, height = 900 } = {}) {
+export async function launch({ width = 1400, height = 900, prefs = [] } = {}) {
   const server = await serve(), port = await freePort(), profile = await mkdtemp(join(tmpdir(), 'inky-test-'));
-  await writeFile(join(profile, 'user.js'), [['marionette.port', port], ['datareporting.policy.dataSubmissionEnabled', false], ['browser.shell.checkDefaultBrowser', false], ['browser.startup.homepage_override.mstone', 'ignore'], ['app.update.enabled', false]].map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
+  await writeFile(join(profile, 'user.js'), [['marionette.port', port], ['datareporting.policy.dataSubmissionEnabled', false], ['browser.shell.checkDefaultBrowser', false], ['browser.startup.homepage_override.mstone', 'ignore'], ['app.update.enabled', false], ...prefs].map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
   const proc = spawn(firefoxPath, ['--headless', '--no-remote', '--marionette', '--profile', profile], { stdio: 'ignore' });
   let sock;
   for (let i = 0; i < 150 && !sock; i++) { await wait(100); sock = await new Promise(r => { const s = connect(port, '127.0.0.1', () => r(s)); s.on('error', () => r(null)); }); }

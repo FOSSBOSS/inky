@@ -7,6 +7,7 @@ import { ed, $, on, emit, say, commit, select, selBox, activate, closeDoc, newDo
 import { icon } from './icons.js';
 import { opts, readStar, writeStar, readSpiral, writeSpiral } from './tools.js';
 import { nodeTool } from './nodetool.js';
+import { bucketOpts } from './bucket.js';
 import { font, relayout, lineHeight, gradientOpts, textTool } from './texttool.js';
 
 // ---------- widgets ----------
@@ -132,6 +133,9 @@ const bars = {
   calligraphy: () => [slide(opts.calligraphy, 'width', 'Width (px)', { min: 1, max: 500 }), slide(opts.calligraphy, 'thin', 'Thinning', { min: -100, max: 100, step: 5, title: 'How much fast strokes get thinner' }), slide(opts.calligraphy, 'angle', 'Angle', { min: -90, max: 90, step: 5 }), slide(opts.calligraphy, 'fixation', 'Fixation', { min: 0, max: 100, step: 5, title: '100 keeps the nib angle fixed, 0 turns it with the stroke' })],
   text: textControls,
   gradient: () => [choice({ label: 'New', options: [['linear', 'Linear'], ['radial', 'Radial']], get: () => gradientOpts.type, set: v => { gradientOpts.type = v; } }), choice({ label: 'on', options: [['fill', 'Fill'], ['stroke', 'Stroke']], get: () => gradientOpts.prop, set: v => { gradientOpts.prop = v; emit('selection'); } }), sep(), h('button', { className: 'tb', onclick: () => { P.addStop(gradientOpts.prop); emit('selection'); } }, 'Add stop'), h('button', { className: 'tb', onclick: () => { P.removeStop(gradientOpts.prop, P.active.stop); emit('selection'); } }, 'Delete stop'), h('button', { className: 'tb', onclick: () => P.reverseStops(gradientOpts.prop) }, 'Reverse')],
+  bucket: () => [slide(bucketOpts, 'tolerance', 'Similar colours', { suffix: '%', min: 0, max: 100, step: 5, title: 'How different a colour may be and still count as the same area' }),
+    choice({ label: 'Close gaps', title: 'Gaps in the outline up to this wide on screen do not let the fill out', options: [['0', 'None'], ['3', 'Small (6 px)'], ['6', 'Medium (12 px)'], ['12', 'Large (24 px)']], get: () => String(bucketOpts.gap), set: v => { bucketOpts.gap = +v; } }),
+    slide(bucketOpts, 'grow', 'Grow by (px)', { min: -20, max: 20, step: .5, title: 'Extend the fill under the lines around it, in screen pixels. It never covers an outline' })],
   eraser: () => [choice({ label: 'Mode', options: [['delete', 'Delete touched objects'], ['cut', 'Cut from filled shapes']], get: () => opts.eraser.mode, set: v => { opts.eraser.mode = v; } }), slide(opts.eraser, 'width', 'Width (px)', { min: 1, max: 500 })],
   measure: () => [h('span', { className: 'note' }, 'Units'), unitChoice()], zoom: () => ['zoomIn', 'zoomOut', '-', 'zoomSel', 'zoomDraw', 'zoomPage'].map(i => i === '-' ? sep() : cmdButton(i)),
 };

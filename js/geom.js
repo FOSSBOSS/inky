@@ -306,7 +306,8 @@ export const signedArea = subs => flatten(subs.map(s => ({ ...s, closed: true })
 }, 0);
 
 // ---------- curve fitting (after Schneider, Graphics Gems I) ----------
-export function fitCurve(points, err) {
+/** Nodes of a smooth curve through `points`. The end tangents (unit vectors pointing into the curve) are optional. */
+export function fitCurve(points, err, t1, t2) {
   const p = points.filter((q, i) => !i || dist(q, points[i - 1]) > 1e-9);
   if (p.length < 2) return p.map(q => node(q.x, q.y));
   const out = [node(p[0].x, p[0].y)];
@@ -316,7 +317,7 @@ export function fitCurve(points, err) {
     if (l.hi) l.t = 's';
     out.push(node(c[3].x, c[3].y, c[2]));
   };
-  fit(p, 0, p.length - 1, unit(sub(p[1], p[0])), unit(sub(p[p.length - 2], p[p.length - 1])), err * err, push);
+  fit(p, 0, p.length - 1, t1 || unit(sub(p[1], p[0])), t2 || unit(sub(p[p.length - 2], p[p.length - 1])), err * err, push);
   return out;
 }
 function fit(p, a, b, t1, t2, err, push) {
