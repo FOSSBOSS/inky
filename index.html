@@ -1,8 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'"><title>Inky — SVG editor</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="brand">◈ Inky</div><nav id="menus"></nav><span class="version">v0.1 · SVG editor</span></header>
-<div id="commands" class="bar"><button data-action="new" title="New document (Ctrl+N)">＋ New</button><button data-action="open">Open…</button><button data-action="save">Save SVG</button><i></i><button data-action="undo" title="Ctrl+Z">↶</button><button data-action="redo" title="Ctrl+Shift+Z">↷</button><i></i><button data-action="duplicate">Duplicate</button><button data-action="group">Group</button><button data-action="ungroup">Ungroup</button><button data-action="delete">Delete</button><i></i><button data-action="fit">Fit page</button><label><input type="checkbox" id="grid"> Grid</label><label><input type="checkbox" id="snap"> Snap</label></div>
-<div id="tabs" role="tablist"></div>
-<div id="controls" class="bar"></div>
-<main><aside id="tools" aria-label="Drawing tools"></aside><section id="work"><div id="rulerX" class="ruler"></div><div id="rulerY" class="ruler"></div><div id="viewport" tabindex="0" aria-label="Drawing canvas"><div id="paper"><div id="art"></div><svg id="overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div></div></section><aside id="side"><div class="sidehead">Fill and Stroke</div><div class="properties"><label>Fill <input id="fill" type="color" value="#4488cc"><button data-action="nofill" title="No fill">×</button></label><label>Stroke <input id="stroke" type="color" value="#222222"><button data-action="nostroke" title="No stroke">×</button></label><label>Stroke width <input id="strokeWidth" type="number" min="0" step="0.5" value="1"></label><label>Opacity <input id="opacity" type="number" min="0" max="100" value="100"> %</label></div><div class="sidehead">Objects <span><button data-action="raise" title="Raise">↑</button><button data-action="lower" title="Lower">↓</button></span></div><div id="objects"></div><div class="sidehead">Document</div><div class="properties"><label>Width <input id="pageW" type="number" min="1" value="794"></label><label>Height <input id="pageH" type="number" min="1" value="1123"></label><button data-action="pageSize">Apply page size</button><button data-action="source">SVG source</button></div></aside></main>
-<div id="palette"></div><footer><span id="status">Ready</span><span id="coords"></span><button data-action="zoomOut">−</button><input id="zoom" type="number" min="5" max="3200" value="100" aria-label="Zoom percent">%<button data-action="zoomIn">＋</button></footer>
-<input id="file" type="file" accept=".svg,image/svg+xml" multiple hidden><dialog id="sourceDialog"><form method="dialog"><h2>SVG source (read only)</h2><textarea id="sourceText" readonly spellcheck="false"></textarea><button>Close</button></form></dialog><script type="module" src="js/app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="A free vector drawing editor for SVG that runs in your browser.">
+<title>Inky</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav id="menus" aria-label="Main menu"></nav>
+  <div id="tabs" role="tablist" aria-label="Open documents"></div>
+</header>
+<div id="toprow">
+  <div id="controls" role="toolbar" aria-label="Tool controls"></div>
+  <div id="snapSlot"></div>
+  <button id="dockToggle" class="ib" title="Show or hide panels" aria-label="Show or hide panels"></button>
+</div>
+<main>
+  <aside id="tools" role="toolbar" aria-label="Tools"></aside>
+  <section id="work">
+    <div id="corner"></div>
+    <canvas id="rulerX" aria-hidden="true"></canvas>
+    <canvas id="rulerY" aria-hidden="true"></canvas>
+    <div id="viewport" tabindex="-1" aria-label="Canvas">
+      <div id="page"></div>
+      <div id="art"></div>
+      <svg id="overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    </div>
+  </section>
+  <div id="splitter" role="separator" aria-orientation="vertical"></div>
+  <aside id="dock" aria-label="Panels"><div id="docktabs" role="tablist"></div><div id="panel"></div></aside>
+  <aside id="commandbar" role="toolbar" aria-label="Commands"></aside>
+</main>
+<div id="palette" role="toolbar" aria-label="Colour palette"></div>
+<footer>
+  <div class="paint"><span>Fill:</span><button id="fillSwatch" class="swatch"></button><span>Stroke:</span><button id="strokeSwatch" class="swatch"></button></div>
+  <span id="opacitySlot">O:</span>
+  <div class="layerbox"><button id="layerEye" class="ib" title="Show or hide layer" aria-label="Show or hide layer"></button><button id="layerLock" class="ib" title="Lock or unlock layer" aria-label="Lock or unlock layer"></button><select id="layerSel" title="Current layer" aria-label="Current layer"></select></div>
+  <span id="status" role="status"></span>
+  <div class="coords">X:<b id="cx">0</b>Y:<b id="cy">0</b></div>
+  <span id="zoomSlot">Z:</span>
+</footer>
+<textarea id="typing" aria-label="Text being edited" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<input id="file" type="file" accept=".svg,image/svg+xml" multiple hidden>
+<input id="importFile" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+<div id="print"></div>
+<noscript>Inky needs JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

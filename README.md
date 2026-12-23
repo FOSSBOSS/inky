@@ -1,45 +1,69 @@
 # Inky
 
-A browser-native SVG drawing editor inspired by Inkscape. It is an independent project, not a port of Inkscape or an official Inkscape product.
+A vector drawing editor in the style of Inkscape that runs entirely in the browser. It is a static web page: no build step, server, account or external libraries.
 
-## Run
+Inky is an independent project written from scratch. It is not a port of Inkscape, contains none of its source or icons, and is not made or endorsed by the Inkscape project.
 
-No build, npm packages, server-side code, accounts or external CDNs are required. Serve the directory using any static HTTP server:
+## Run it
+
+**On GitHub Pages:** in the repository, open Settings → Pages, choose "Deploy from a branch", then `main` and `/ (root)`. The site appears at https://fossboss.github.io/inky/.
+
+**On your computer:** browsers block modules on `file://`, so use any static server:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. For GitHub Pages, use Settings → Pages → Deploy from a branch → main → / (root). The expected site is https://fossboss.github.io/inky/ once enabled.
+Then open http://localhost:8000.
 
-## v0.1
+## What it does
 
-- Independent document tabs, viewports and undo/redo histories (100 snapshots per document).
-- SVG-native objects; open multiple SVG files, drag and drop, and save as SVG.
-- Rectangles, ellipses, lines, freehand paths, straight-segment pen, text creation.
-- Selection, shift-click multi-selection, marquee, move, resize, numeric position/size, 90-degree rotation, keyboard nudging.
-- Basic node editing on lines, polylines, polygons and explicit absolute M/L paths.
-- Fill/stroke palette, stroke width, opacity, duplicate, in-app clipboard, grouping and z-order.
-- Zoom at cursor, pan, page fitting, rulers, grid and 10-unit grid snapping.
-- Object list, page dimensions and read-only SVG source.
+- **Documents:** tabs, each with its own view and undo history. Open, import, drag and drop, save SVG, save plain SVG. Open documents are kept in the browser and come back after a reload.
+- **Tools:** select (move, scale, rotate, skew), nodes, rectangle, ellipse, star and polygon, spiral, Bézier pen, pencil, calligraphy, text, gradient, colour picker, eraser, measure, zoom.
+- **Paths:** full cubic node editing (corner, smooth, symmetric, auto), union, difference, intersection, exclusion, division, combine, break apart, inset, outset, simplify, stroke to path. Curves stay curves.
+- **Objects:** layers, groups, clones, clips, masks, align and distribute, transform, z-order, guides, grid, snapping.
+- **Style:** RGB, HSL and CMYK pickers, linear and radial gradients, dashes, markers, blur, blend modes, simple filters.
+- **Text:** typing on the canvas, fonts, spacing, alignment, text on a path.
+- **Export:** PNG, JPEG, WebP or SVG of the page, drawing, selection or a custom area at any DPI. For PDF, print and choose "Save as PDF".
 
-Keyboard: S select, N nodes, R rectangle, E ellipse, L line, B pen, P pencil, T text, H pan. Space/middle mouse pans; wheel zooms. Shift constrains drawing proportions. Ctrl+Z/Shift+Ctrl+Z undo/redo; Ctrl+D duplicate; Ctrl+G/Shift+Ctrl+G group/ungroup; Ctrl+S saves, Ctrl+O opens. Enter finishes a pen path; click its first point to close. Escape cancels a pen path. Click palette for fill, Shift+click for stroke.
+Shortcuts follow Inkscape where the browser allows. Press `?` for the list.
 
-## Implementation
+## Working with Inkscape
 
-- `index.html`: semantic editor shell.
-- `style.css`: interface and workspace layout.
-- `js/svg.js`: SVG creation, parsing, sanitization, coordinate matrices and bounding boxes. This is the initial reusable geometry layer.
-- `js/app.js`: document tabs, history, UI, camera, interaction and editing commands.
+Files use Inkscape's own SVG extensions, so layers, stars, spirals, node types, guides and page units stay editable in both programs.
 
-The SVG DOM is the source of truth; the separate overlay contains only editor handles and grid lines. Saved SVG does not contain editor overlays. Documents are in memory; save before reloading.
+## Not supported
 
-## Limitations / next milestones
+- Converting text to paths: browsers do not expose font outlines.
+- 3D boxes, connectors, spray, tweak, paint bucket, mesh gradients, bitmap tracing, extensions, multiple pages, canvas rotation.
+- Editing live path effects. The resulting shape is shown and kept.
+- Flowed text from Inkscape is dropped on import.
+- CMYK sliders are only a way to choose an RGB colour.
 
-This is an early prototype, not a production-ready replacement for Inkscape. Use copies of important SVG files. Import intentionally strips scripts, event handlers, external references, non-SVG elements (including Inkscape namedview and RDF metadata), and embedded stylesheets; visual fidelity is not guaranteed for complex SVG. It preserves basic SVG geometry and many SVG definitions but is not a complete security boundary or lossless round-trip editor. Text is currently created through a prompt, and imported text is not directly editable. Clipboard is internal; cross-document copied objects may depend on definitions in the source document. Ungrouping complex groups can change their rendering. No full Bézier curve/node editing, Boolean path operations, layer management, gradients UI, advanced snapping, multi-page documents, PNG export or persistence yet. Small screens hide the properties sidebar.
+Opening a file removes scripts, event handlers, external links, embedded HTML and animation. `<style>` rules become inline styles. Inky says when it leaves something out, and saving then asks for a new file instead of overwriting the original.
 
-Priority: finish pen and node tools (cubic Bézier handles, segment types, joining/splitting); improve selection/transforms and snapping; add layers and alignment; improve SVG import fidelity and isolation; separate document state, commands and tools into modules; add automated browser regression tests. Keep the core usable in other browser CAD/drawing projects.
+## Code
 
-## License
+| File | Contents |
+| --- | --- |
+| `js/geom.js` | Matrices, units, path parsing, Bézier maths, curve fitting, shapes. No DOM. |
+| `js/boolean.js` | Boolean operations, stroke outlines, offsets. No DOM. |
+| `js/svg.js` | Sanitising import, transforms, bounding boxes, ids and references |
+| `js/editor.js` | Documents, history, selection, camera, snapping, overlay |
+| `js/paint.js` | Colours, gradients, blur, markers |
+| `js/commands.js` | Every command, with its label and shortcut, and the menus |
+| `js/tools.js`, `js/nodetool.js`, `js/texttool.js` | Canvas tools |
+| `js/ui.js`, `js/panels.js`, `js/icons.js` | Interface |
+| `js/app.js` | Start-up, pointer, keyboard, clipboard, session |
 
-The repository's existing MIT license applies to this independently written code. No original Inkscape source or icons are included. Inkscape source: https://gitlab.com/inkscape/inkscape.
+## Tests
+
+```sh
+npm test
+```
+
+Needs Node 18 or later and nothing to install. The browser tests use a local Chrome or Chromium (set `CHROME` to its path if it is not found) and are skipped without one.
+
+## Licence
+
+MIT

@@ -1,11 +1,24 @@
-# Inky development handoff
+# Inky development notes
 
-Goal: an independent Inkscape-like SVG drawing application for GitHub Pages, with familiar UI and document tabs. Prioritize drawing mechanics and standard SVG interoperability over feature count. Do not introduce a backend or mandatory build without a compelling reason. Keep geometry/interaction modules suitable for reuse in DS (DraftSight-style schematic editor).
+Goal: an independent Inkscape-like SVG drawing application for GitHub Pages, with familiar UI and document tabs. Prioritise drawing mechanics and standard SVG interoperability over feature count. No backend, no mandatory build, no runtime dependencies without a compelling reason. Keep geometry and interaction modules reusable in DS (a DraftSight-style schematic editor). The repository is MIT: do not copy GPL Inkscape source or icons.
 
-Current v0.1 uses native SVG DOM as source of truth, a separate SVG overlay for editing UI, and one history/camera per document. No external dependencies. Read README.md for limitations. Existing repository MIT license is retained; do not copy GPL Inkscape source without reviewing licensing.
+README.md lists the modules and known gaps.
 
-Important: don't serialize overlay elements into output. Work in SVG user coordinates, converting screen coordinates using the screen CTM. Use DOMMatrix consistently (SVGMatrix.multiply may reject DOMMatrix). History snapshots occur at gesture completion, not each pointermove. Importing arbitrary SVG is security-sensitive; currently sanitization is deliberately lossy. Improve isolation before supporting embedded CSS or additional active elements.
+## Rules that keep it working
 
-Next: split interaction tools and document commands into modules; implement genuine cubic Bézier pen and node editing; test transform handles, nested SVG groups, imported paths, keyboard interactions and SVG round-trips; add layers, alignment and snapping.
+- The live SVG DOM is the source of truth. Editor graphics go in the separate `#overlay` and must never be serialised.
+- Overlay graphics are drawn in screen pixels, documents in root user units. Convert with `toScreen` / `toUser` in `editor.js`. Element-to-root matrices come from `S.toRoot`, which multiplies transform attributes and does not depend on zoom.
+- Matrices are plain `{a,b,c,d,e,f}` objects from `geom.js`, not DOMMatrix, so geometry runs in Node.
+- Call `commit(label)` once per finished gesture, never per pointer move. Undo replaces the whole root element, so do not hold element references across it.
+- `S.settle` folds transforms into geometry, but keeps the transform attribute when an element uses gradients, clips, masks or filters, because those live in the element's coordinates. It can replace a circle with an ellipse: use its return value.
+- `geom.js` and `boolean.js` must stay free of DOM access.
+- All outside SVG goes through `S.parseSVG`. Never insert `<style>` elements, external references or unsanitised attributes; check user-entered attributes with `S.safeAttr`.
+- Inkscape 1.2 ignores plain `href` (write `xlink:href`), `clip-path`/`mask` given as CSS (write attributes) and `feDropShadow` (use basic primitives).
 
-Validation performed on v0.1: Node syntax checks and Chromium interaction smoke tests with the same HTML/CSS/JS injected into a blank test page (local HTTP navigation blocked in test environment). Tested drawing rect/ellipse, movement, undo/redo, grouping/ungrouping, independent tabs, SVG import with script removal, node display and SVG download. Real deployed hosting, Firefox and mobile still need verification.
+## Checking changes
+
+Run `npm test`. For file-format changes, also render the saved file with `inkscape file.svg --export-type=png` and compare.
+
+## Ideas for next steps
+
+Editable elliptical arcs, multiple pages, symbols, pattern fills, paint bucket, per-character text styles, touch gestures (pinch zoom), and automated tests in Firefox and Safari.
